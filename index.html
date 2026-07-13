@@ -11,7 +11,6 @@
             margin: 0;
             padding: 0;
             font-family: 'Noto Serif JP', serif;
-            /* 深い森、古書、神秘的な星空をイメージしたグラデーション */
             background: linear-gradient(135deg, #0c140c 0%, #17100b 50%, #090f14 100%);
             background-attachment: fixed;
             color: #e2ebd5;
@@ -61,7 +60,6 @@
             padding: 12px;
             box-sizing: border-box;
             position: relative;
-            /* スマホでの画面スクロールやバウンスを防止 */
             touch-action: none;
             box-shadow: 0 10px 25px rgba(0,0,0,0.6);
         }
@@ -97,7 +95,6 @@
             pointer-events: none;
         }
 
-        /* タイルの移動アニメーション設定 */
         .tile {
             position: absolute;
             width: 25%;
@@ -117,7 +114,6 @@
             transition: background-color 0.18s ease, box-shadow 0.18s ease;
         }
 
-        /* 新しく出現したタイルのポップアップ演出 */
         .tile-new .tile-inner {
             animation: spawn 0.15s ease-in-out;
         }
@@ -147,7 +143,6 @@
             font-family: 'Cinzel', serif;
         }
 
-        /* 成長段階に応じた色彩設計（茶色、黄緑、深緑、大木の茶、金、発光へと変化） */
         .tile-2 .tile-inner { background-color: #8d775f; color: #fff; }
         .tile-4 .tile-inner { background-color: #b8c99d; color: #223311; }
         .tile-8 .tile-inner { background-color: #9cb873; color: #223311; }
@@ -164,7 +159,6 @@
         .tile-16384 .tile-inner { background-color: #e0f7fa; box-shadow: 0 0 25px #ffffff; color: #006064; }
         .tile-unknown .tile-inner { background-color: #222222; box-shadow: 0 0 5px #ffffff; color: #fff; }
 
-        /* ゲームオーバー画面のフェードイン設定 */
         .game-message {
             position: absolute;
             top: 0;
@@ -240,7 +234,7 @@
 
 <div class="container">
     <h1>世界樹図書館2048</h1>
-    <div class="score-container">記録: <span id="score">0</span></div>
+    <div class="score-container">スコア: <span id="score">0</span></div>
 
     <div class="grid-container" id="grid-container">
         <div class="grid-row">
@@ -271,9 +265,9 @@
         <div class="tile-container" id="tile-container"></div>
 
         <div class="game-message" id="game-message">
-            <p id="message-text">森の成長が止まりました</p>
+            <p id="message-text">木の成長が止まりました</p>
             <div class="menu-buttons">
-                <button class="retry-button" onclick="game.restart()">もう一度紡ぐ</button>
+                <button class="retry-button" onclick="game.restart()">もう一度</button>
                 <button class="share-button" id="share-button" onclick="game.shareOnX()">Xで共有</button>
             </div>
         </div>
@@ -281,7 +275,7 @@
 
     <div class="instructions">
         操作方法: 矢印キー（↑ ↓ ← →）/ WASDキー / 画面スワイプ<br>
-        同じ植物を重ね合わせ、書庫の奥深くに眠る世界樹、そして神樹を目指しましょう。
+        同じ植物を重ね合わせ、世界樹を目指しましょう。
     </div>
 </div>
 
@@ -381,7 +375,6 @@ class Game2048 {
                         this.tileContainer.appendChild(tileElem);
                     }
 
-                    // タイルの位置と見た目を更新
                     tileElem.style.transform = `translate(${c * 100}%, ${r * 100}%)`;
                     tileElem.className = `tile tile-${tile.value <= 16384 ? tile.value : 'unknown'}`;
                     
@@ -398,7 +391,6 @@ class Game2048 {
             }
         }
 
-        // グリッド上に存在しない古いDOM要素を削除
         const allTileElems = this.tileContainer.querySelectorAll(".tile");
         allTileElems.forEach(elem => {
             const id = parseInt(elem.id.replace("tile-", ""));
@@ -434,7 +426,6 @@ class Game2048 {
                         const nextTile = this.grid[next.r][next.c];
                         if (nextTile.value === tile.value && !mergedGrid[next.r][next.c]) {
                             
-                            // 合体時、動いてきたタイルのIDを引き継ぐことでスムーズに移動させる
                             nextTile.value *= 2;
                             nextTile.id = tile.id;
                             this.grid[r][c] = null;
@@ -468,7 +459,6 @@ class Game2048 {
             this.render();
 
             if (!this.movesAvailable()) {
-                // 操作を即座に受け付けないようにした上で、フェードイン表示
                 this.over = true;
                 setTimeout(() => {
                     this.showGameOverMessage();
@@ -530,7 +520,7 @@ class Game2048 {
     }
 
     showWinMessage() {
-        this.messageText.innerHTML = "世界樹の誕生！";
+        this.messageText.innerHTML = "世界樹を感知しました";
         document.getElementById("share-button").style.display = "none";
         this.messageContainer.classList.add("show");
         setTimeout(() => {
@@ -541,7 +531,7 @@ class Game2048 {
     }
 
     showGameOverMessage() {
-        this.messageText.innerHTML = "森 the Growth has Stood Still.<br><span style='font-size:14pt; color:#a8b898;'>森の成長が止まりました</span>";
+        this.messageText.innerHTML = "木の成長が止まりました<br><span style='font-size:14pt; color:#a8b898;'>森の成長が止まりました</span>";
         document.getElementById("share-button").style.display = "inline-block";
         this.messageContainer.classList.add("show");
     }
@@ -557,19 +547,16 @@ class Game2048 {
         }
         const name = tileNames[maxVal] || "Unknown";
         
-        // ご指定の文面構成を構築
-        const text = `スコア: ${this.score}\n作り出した最高の数字: ${name} (${maxVal})\n\n世界樹図書館2048\n`;
         const url = "https://fubuki-zmtq.github.io/Yggdrasil2048/";
-        const hashtags = "世界樹図書館2048";
+        const text = `スコア: ${this.score}\n作り出した最高の数字: ${name} (${maxVal})\n\n世界樹図書館2048\n${url}\n#世界樹図書館2048`;
         
-        const shareUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}&hashtags=${encodeURIComponent(hashtags)}`;
+        const shareUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}`;
         window.open(shareUrl, '_blank');
     }
 }
 
 const game = new Game2048();
 
-// キーボード操作の監視
 window.addEventListener("keydown", (event) => {
     if(["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", " "].indexOf(event.key) > -1) {
         event.preventDefault();
@@ -595,7 +582,6 @@ window.addEventListener("keydown", (event) => {
     }
 });
 
-// スマホ向けのスワイプ操作実装
 let touchStartX = 0;
 let touchStartY = 0;
 const gridElem = document.getElementById("grid-container");
@@ -614,20 +600,19 @@ gridElem.addEventListener("touchend", (event) => {
     const dx = touchEndX - touchStartX;
     const dy = touchEndY - touchStartY;
 
-    // 誤動作防止のため、一定以上のスワイプ距離のみ検知
     if (Math.abs(dx) < 30 && Math.abs(dy) < 30) return;
 
     if (Math.abs(dx) > Math.abs(dy)) {
         if (dx > 0) {
-            game.move(1); // 右
+            game.move(1);
         } else {
-            game.move(3); // 左
+            game.move(3);
         }
     } else {
         if (dy > 0) {
-            game.move(2); // 下
+            game.move(2);
         } else {
-            game.move(0); // 上
+            game.move(0);
         }
     }
 }, { passive: true });
