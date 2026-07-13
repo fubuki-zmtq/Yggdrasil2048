@@ -15,6 +15,10 @@
             background-attachment: fixed;
             color: #e2ebd5;
             display: block;
+            /* スマホ操作時のテキスト選択や長押しメニュー表示を防止 */
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
         }
 
         .container {
@@ -238,8 +242,6 @@
             background: transparent;
             z-index: 100;
             cursor: pointer;
-            user-select: none;
-            -webkit-user-select: none;
         }
     </style>
 </head>
@@ -279,7 +281,7 @@
 
         <div class="game-message" id="game-message">
             <p id="message-text">木の成長が止まりました</p>
-            <div class="menu-buttons">
+            <div class="menu-buttons" id="menu-buttons">
                 <button class="retry-button" onclick="game.restart()">もう一度</button>
                 <button class="share-button" id="share-button" onclick="game.shareOnX()">Xで共有</button>
             </div>
@@ -312,8 +314,8 @@ class Game2048 {
         this.messageText = document.getElementById("message-text");
         this.tileIdCounter = 0;
         
-        // mode ODIN の状態管理フラグ
         this.isOdinMode = false;
+        this.paused = false;
         
         this.setup();
     }
@@ -323,6 +325,7 @@ class Game2048 {
         this.score = 0;
         this.over = false;
         this.won = false;
+        this.paused = false;
         this.tileIdCounter = 0;
 
         this.tileContainer.innerHTML = "";
@@ -338,9 +341,10 @@ class Game2048 {
     }
 
     activateOdinMode() {
+        this.paused = true;
         this.isOdinMode = true;
         this.messageText.innerHTML = "starting mode ODIN...";
-        document.getElementById("share-button").style.display = "none";
+        document.getElementById("menu-buttons").style.display = "none";
         this.messageContainer.classList.add("show");
         
         setTimeout(() => {
@@ -367,7 +371,6 @@ class Game2048 {
         if (emptyCells.length > 0) {
             const randomCell = emptyCells[Math.floor(Math.random() * emptyCells.length)];
             
-            // モードに応じて生成する数値を変動させる
             let value;
             if (this.isOdinMode) {
                 value = Math.random() < 0.5 ? 32 : 64;
@@ -438,7 +441,7 @@ class Game2048 {
     }
 
     move(direction) {
-        if (this.over) return;
+        if (this.over || this.paused) return;
 
         const vector = this.getVector(direction);
         const traversals = this.buildTraversals(vector);
@@ -557,18 +560,21 @@ class Game2048 {
     }
 
     showWinMessage() {
+        this.paused = true;
         this.messageText.innerHTML = "世界樹を感知しました";
-        document.getElementById("share-button").style.display = "none";
+        document.getElementById("menu-buttons").style.display = "none";
         this.messageContainer.classList.add("show");
         setTimeout(() => {
             if (!this.over) {
                 this.messageContainer.classList.remove("show");
+                this.paused = false;
             }
         }, 3000);
     }
 
     showGameOverMessage() {
         this.messageText.innerHTML = "TREE growth has stopped.<br><span style='font-size:14pt; color:#a8b898;'>木の成長が止まりました</span>";
+        document.getElementById("menu-buttons").style.display = "block";
         
         if (this.isOdinMode) {
             document.getElementById("share-button").style.display = "none";
@@ -635,7 +641,7 @@ gridElem.addEventListener("touchstart", (event) => {
 }, { passive: true });
 
 gridElem.addEventListener("touchend", (event) => {
-    if (game.over) return;
+    if (game.over || game.paused) return;
 
     const touchEndX = event.changedTouches[0].clientX;
     const touchEndY = event.changedTouches[0].clientY;
@@ -668,7 +674,7 @@ function startPress(e) {
     
     pressTimer = setTimeout(() => {
         game.activateOdinMode();
-    }, 5000); 
+    }, 5000);
 }
 
 function cancelPress() {
