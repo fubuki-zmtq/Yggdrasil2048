@@ -5,11 +5,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>世界樹図書館2048</title>
     <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Noto+Serif+JP:wght@500;700&display=swap');
+
         body {
             margin: 0;
             padding: 0;
-            font-family: 'Helvetica Neue', Arial, sans-serif;
-            background-color: #1a2419;
+            font-family: 'Noto Serif JP', serif;
+            /* 深い森、古書、神秘的な星空をイメージしたグラデーション */
+            background: linear-gradient(135deg, #0c140c 0%, #17100b 50%, #090f14 100%);
+            background-attachment: fixed;
             color: #e2ebd5;
             display: block;
         }
@@ -22,19 +26,23 @@
         }
 
         h1 {
-            font-size: 28pt;
-            margin-bottom: 10px;
-            color: #8cd98c;
-            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+            font-family: 'Cinzel', 'Noto Serif JP', serif;
+            font-size: 26pt;
+            margin-bottom: 5px;
+            color: #c2e0b8;
+            text-shadow: 0 3px 6px rgba(0,0,0,0.6), 0 0 10px rgba(138,171,122,0.3);
+            letter-spacing: 2px;
         }
 
         .score-container {
-            background-color: #2d3b2a;
-            padding: 10px 20px;
-            border-radius: 6px;
+            background-color: rgba(40, 55, 35, 0.5);
+            border: 1px solid #557042;
+            padding: 8px 20px;
+            border-radius: 4px;
             display: inline-block;
             margin-bottom: 20px;
-            font-size: 14pt;
+            font-size: 12pt;
+            box-shadow: inset 0 0 8px rgba(0,0,0,0.5);
         }
 
         #score {
@@ -47,11 +55,15 @@
             max-width: 400px;
             height: 400px;
             margin: 0 auto;
-            background-color: #253322;
+            background-color: rgba(23, 33, 22, 0.9);
+            border: 2px solid #3b4d37;
             border-radius: 8px;
             padding: 12px;
             box-sizing: border-box;
             position: relative;
+            /* スマホでの画面スクロールやバウンスを防止 */
+            touch-action: none;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.6);
         }
 
         .grid-row {
@@ -71,8 +83,9 @@
         .cell-inner {
             width: 100%;
             height: 100%;
-            background-color: #2d3b2a;
+            background-color: rgba(40, 55, 35, 0.3);
             border-radius: 6px;
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.5);
         }
 
         .tile-container {
@@ -84,22 +97,34 @@
             pointer-events: none;
         }
 
+        /* タイルの移動アニメーション設定 */
         .tile {
             position: absolute;
             width: 25%;
             height: 25%;
             padding: 6px;
             box-sizing: border-box;
-            transition: transform 0.1s ease-in-out;
+            transition: transform 0.18s ease-in-out;
+            z-index: 2;
         }
 
         .tile-inner {
             width: 100%;
             height: 100%;
             border-radius: 6px;
-            background-color: #3d5239;
             position: relative;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.5);
+            transition: background-color 0.18s ease, box-shadow 0.18s ease;
+        }
+
+        /* 新しく出現したタイルのポップアップ演出 */
+        .tile-new .tile-inner {
+            animation: spawn 0.15s ease-in-out;
+        }
+
+        @keyframes spawn {
+            0% { transform: scale(0.5); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
         }
 
         .tile-name {
@@ -107,10 +132,10 @@
             top: 50%;
             left: 50%;
             transform: translate(-50%, -50%);
-            font-size: 14pt;
+            font-size: 13pt;
             font-weight: bold;
-            color: #ffffff;
             white-space: nowrap;
+            text-shadow: 0 1px 3px rgba(0,0,0,0.8);
         }
 
         .tile-number {
@@ -118,76 +143,106 @@
             bottom: 6px;
             right: 8px;
             font-size: 8pt;
-            color: rgba(255, 255, 255, 0.6);
+            opacity: 0.5;
+            font-family: 'Cinzel', serif;
         }
 
-        /* 成長段階に応じたタイルの背景色設定（徐々に輝きや深みが増すイメージ） */
-        .tile-2 .tile-inner { background-color: #4a5d45; }
-        .tile-4 .tile-inner { background-color: #556f4e; }
-        .tile-8 .tile-inner { background-color: #5f8156; }
-        .tile-16 .tile-inner { background-color: #6a935f; }
-        .tile-32 .tile-inner { background-color: #74a667; }
-        .tile-64 .tile-inner { background-color: #7fb870; }
-        .tile-128 .tile-inner { background-color: #49824f; }
-        .tile-256 .tile-inner { background-color: #3b754b; }
-        .tile-512 .tile-inner { background-color: #2a6644; }
-        .tile-1024 .tile-inner { background-color: #1e593e; }
-        .tile-2048 .tile-inner { background-color: #185e54; box-shadow: 0 0 10px #39f3bb; }
-        .tile-4046 .tile-inner, .tile-4096 .tile-inner { background-color: #254b63; box-shadow: 0 0 10px #50b0f0; }
-        .tile-8192 .tile-inner { background-color: #3d345c; box-shadow: 0 0 12px #9673ff; }
-        .tile-16384 .tile-inner { background-color: #5c2c4c; box-shadow: 0 0 15px #ff85dc; }
-        .tile-unknown .tile-inner { background-color: #222222; box-shadow: 0 0 5px #ffffff; }
+        /* 成長段階に応じた色彩設計（茶色、黄緑、深緑、大木の茶、金、発光へと変化） */
+        .tile-2 .tile-inner { background-color: #8d775f; color: #fff; }
+        .tile-4 .tile-inner { background-color: #b8c99d; color: #223311; }
+        .tile-8 .tile-inner { background-color: #9cb873; color: #223311; }
+        .tile-16 .tile-inner { background-color: #7fa44c; color: #fff; }
+        .tile-32 .tile-inner { background-color: #5c832f; color: #fff; }
+        .tile-64 .tile-inner { background-color: #3b611c; color: #fff; }
+        .tile-128 .tile-inner { background-color: #6e503b; color: #fff; }
+        .tile-256 .tile-inner { background-color: #523624; color: #fff; }
+        .tile-512 .tile-inner { background-color: #a1882c; color: #fff; }
+        .tile-1024 .tile-inner { background-color: #1c4e3a; color: #fff; }
+        .tile-2048 .tile-inner { background-color: #00897b; box-shadow: 0 0 15px #4db6ac; color: #fff; }
+        .tile-4096 .tile-inner { background-color: #0d47a1; box-shadow: 0 0 15px #64b5f6; color: #fff; }
+        .tile-8192 .tile-inner { background-color: #4a148c; box-shadow: 0 0 18px #ba68c8; color: #fff; }
+        .tile-16384 .tile-inner { background-color: #e0f7fa; box-shadow: 0 0 25px #ffffff; color: #006064; }
+        .tile-unknown .tile-inner { background-color: #222222; box-shadow: 0 0 5px #ffffff; color: #fff; }
 
+        /* ゲームオーバー画面のフェードイン設定 */
         .game-message {
-            display: none;
             position: absolute;
             top: 0;
             left: 0;
             right: 0;
             bottom: 0;
-            background-color: rgba(26, 36, 25, 0.85);
+            background-color: rgba(12, 18, 12, 0.92);
             z-index: 10;
             text-align: center;
-            padding-top: 120px;
+            padding-top: 90px;
             border-radius: 8px;
+            
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.8s ease, visibility 0.8s ease;
+        }
+
+        .game-message.show {
+            opacity: 1;
+            visibility: visible;
         }
 
         .game-message p {
-            font-size: 24pt;
+            font-size: 20pt;
             font-weight: bold;
             margin-bottom: 20px;
+            color: #c2e0b8;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
         }
 
-        .retry-button {
-            background-color: #8cd98c;
-            color: #1a2419;
-            border: none;
-            padding: 10px 20px;
-            font-size: 12pt;
+        .menu-buttons {
+            display: block;
+        }
+
+        .retry-button, .share-button {
+            background-color: #4a6344;
+            color: #fff;
+            border: 1px solid #63855c;
+            padding: 10px 24px;
+            font-size: 11pt;
             font-weight: bold;
             border-radius: 4px;
             cursor: pointer;
+            margin: 8px;
+            font-family: 'Noto Serif JP', serif;
+            transition: background-color 0.2s, transform 0.1s;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
         }
 
         .retry-button:hover {
-            background-color: #a3e2a3;
+            background-color: #5c7c55;
+        }
+
+        .share-button {
+            background-color: #1b2735;
+            border: 1px solid #2b3e55;
+        }
+
+        .share-button:hover {
+            background-color: #28394e;
         }
 
         .instructions {
             margin-top: 30px;
-            font-size: 10pt;
-            color: #a3b89e;
-            line-height: 1.6;
+            font-size: 9pt;
+            color: #93a38c;
+            line-height: 1.8;
+            letter-spacing: 0.5px;
         }
     </style>
 </head>
 <body>
 
 <div class="container">
-    <h1>Tree of Evolution</h1>
-    <div class="score-container">スコア: <span id="score">0</span></div>
+    <h1>世界樹図書館2048</h1>
+    <div class="score-container">記録: <span id="score">0</span></div>
 
-    <div class="grid-container">
+    <div class="grid-container" id="grid-container">
         <div class="grid-row">
             <div class="grid-cell"><div class="cell-inner"></div></div>
             <div class="grid-cell"><div class="cell-inner"></div></div>
@@ -216,19 +271,21 @@
         <div class="tile-container" id="tile-container"></div>
 
         <div class="game-message" id="game-message">
-            <p id="message-text">ゲームオーバー</p>
-            <button class="retry-button" onclick="game.restart()">もう一度挑戦</button>
+            <p id="message-text">森の成長が止まりました</p>
+            <div class="menu-buttons">
+                <button class="retry-button" onclick="game.restart()">もう一度紡ぐ</button>
+                <button class="share-button" id="share-button" onclick="game.shareOnX()">Xで共有</button>
+            </div>
         </div>
     </div>
 
     <div class="instructions">
-        操作方法: 矢印キー（↑ ↓ ← →）または WASD キーでタイルを移動<br>
-        同じ種類の植物を重ねて、より高位の樹木へと成長させましょう。
+        操作方法: 矢印キー（↑ ↓ ← →）/ WASDキー / 画面スワイプ<br>
+        同じ植物を重ね合わせ、書庫の奥深くに眠る世界樹、そして神樹を目指しましょう。
     </div>
 </div>
 
 <script>
-// タイルの数字に対応する表示名の定義
 const tileNames = {
     2: "種", 4: "芽", 8: "苗木", 16: "稚樹",
     32: "若木", 64: "成木", 128: "大木", 256: "古木",
@@ -244,6 +301,7 @@ class Game2048 {
         this.scoreDisplay = document.getElementById("score");
         this.messageContainer = document.getElementById("game-message");
         this.messageText = document.getElementById("message-text");
+        this.tileIdCounter = 0;
         
         this.setup();
     }
@@ -253,9 +311,10 @@ class Game2048 {
         this.score = 0;
         this.over = false;
         this.won = false;
+        this.tileIdCounter = 0;
 
         this.tileContainer.innerHTML = "";
-        this.messageContainer.style.display = "none";
+        this.messageContainer.classList.remove("show");
         this.updateScore();
 
         this.addStartTiles();
@@ -284,87 +343,119 @@ class Game2048 {
 
         if (emptyCells.length > 0) {
             const randomCell = emptyCells[Math.floor(Math.random() * emptyCells.length)];
-            // 90%の確率で2(種)、10%の確率で4(芽)を生成
-            this.grid[randomCell.r][randomCell.c] = Math.random() < 0.9 ? 2 : 4;
+            const value = Math.random() < 0.9 ? 2 : 4;
+            this.grid[randomCell.r][randomCell.c] = {
+                id: ++this.tileIdCounter,
+                value: value,
+                isNew: true
+            };
         }
     }
 
     render() {
-        this.tileContainer.innerHTML = "";
+        const currentIds = new Set();
+        
         for (let r = 0; r < this.size; r++) {
             for (let c = 0; c < this.size; c++) {
-                const value = this.grid[r][c];
-                if (value) {
-                    const tileElem = document.createElement("div");
-                    tileElem.className = `tile tile-${value <= 16384 ? value : 'unknown'}`;
+                const tile = this.grid[r][c];
+                if (tile) {
+                    currentIds.add(tile.id);
+                    let tileElem = document.getElementById(`tile-${tile.id}`);
                     
-                    // 位置をパーセンテージで指定して配置
+                    if (!tileElem) {
+                        tileElem = document.createElement("div");
+                        tileElem.id = `tile-${tile.id}`;
+                        
+                        const innerElem = document.createElement("div");
+                        innerElem.className = "tile-inner";
+
+                        const nameElem = document.createElement("div");
+                        nameElem.className = "tile-name";
+
+                        const numElem = document.createElement("div");
+                        numElem.className = "tile-number";
+
+                        innerElem.appendChild(nameElem);
+                        innerElem.appendChild(numElem);
+                        tileElem.appendChild(innerElem);
+                        this.tileContainer.appendChild(tileElem);
+                    }
+
+                    // タイルの位置と見た目を更新
                     tileElem.style.transform = `translate(${c * 100}%, ${r * 100}%)`;
+                    tileElem.className = `tile tile-${tile.value <= 16384 ? tile.value : 'unknown'}`;
+                    
+                    if (tile.isNew) {
+                        tileElem.classList.add("tile-new");
+                        tile.isNew = false;
+                    } else {
+                        tileElem.classList.remove("tile-new");
+                    }
 
-                    const innerElem = document.createElement("div");
-                    innerElem.className = "tile-inner";
-
-                    const nameElem = document.createElement("div");
-                    nameElem.className = "tile-name";
-                    nameElem.textContent = tileNames[value] || "Unknown";
-
-                    const numElem = document.createElement("div");
-                    numElem.className = "tile-number";
-                    numElem.textContent = value;
-
-                    innerElem.appendChild(nameElem);
-                    innerElem.appendChild(numElem);
-                    tileElem.appendChild(innerElem);
-                    this.tileContainer.appendChild(tileElem);
+                    tileElem.querySelector(".tile-name").textContent = tileNames[tile.value] || "Unknown";
+                    tileElem.querySelector(".tile-number").textContent = tile.value;
                 }
             }
         }
+
+        // グリッド上に存在しない古いDOM要素を削除
+        const allTileElems = this.tileContainer.querySelectorAll(".tile");
+        allTileElems.forEach(elem => {
+            const id = parseInt(elem.id.replace("tile-", ""));
+            if (!currentIds.has(id)) {
+                elem.remove();
+            }
+        });
     }
 
     move(direction) {
         if (this.over) return;
 
-        // direction: 0: 上, 1: 右, 2: 下, 3: 左
         const vector = this.getVector(direction);
         const traversals = this.buildTraversals(vector);
         let moved = false;
 
-        // 合体フラグの管理
         const mergedGrid = Array(this.size).fill(null).map(() => Array(this.size).fill(false));
 
         traversals.r.forEach(r => {
             traversals.c.forEach(c => {
-                const value = this.grid[r][c];
+                const tile = this.grid[r][c];
 
-                if (value) {
+                if (tile) {
                     let next = { r: r + vector.r, c: c + vector.c };
                     let current = { r, c };
 
-                    // 壁の手前、または他のタイルがある手前まで進める
                     while (this.withinBounds(next) && !this.grid[next.r][next.c]) {
                         current = next;
                         next = { r: current.r + vector.r, c: current.c + vector.c };
                     }
 
-                    // 合体できるかチェック
-                    if (this.withinBounds(next) && this.grid[next.r][next.c] === value && !mergedGrid[next.r][next.c]) {
-                        const newValue = value * 2;
-                        this.grid[next.r][next.c] = newValue;
-                        this.grid[r][c] = null;
+                    if (this.withinBounds(next) && this.grid[next.r][next.c]) {
+                        const nextTile = this.grid[next.r][next.c];
+                        if (nextTile.value === tile.value && !mergedGrid[next.r][next.c]) {
+                            
+                            // 合体時、動いてきたタイルのIDを引き継ぐことでスムーズに移動させる
+                            nextTile.value *= 2;
+                            nextTile.id = tile.id;
+                            this.grid[r][c] = null;
 
-                        this.score += newValue;
-                        this.updateScore();
+                            this.score += nextTile.value;
+                            this.updateScore();
 
-                        mergedGrid[next.r][next.c] = true;
-                        moved = true;
+                            mergedGrid[next.r][next.c] = true;
+                            moved = true;
 
-                        // 世界樹(2048)に到達した際の処理（ゲームは続行可能）
-                        if (newValue === 2048 && !this.won) {
-                            this.won = true;
-                            this.showWinMessage();
+                            if (nextTile.value === 2048 && !this.won) {
+                                this.won = true;
+                                this.showWinMessage();
+                            }
+                        } else if (current.r !== r || current.c !== c) {
+                            this.grid[current.r][current.c] = tile;
+                            this.grid[r][c] = null;
+                            moved = true;
                         }
                     } else if (current.r !== r || current.c !== c) {
-                        this.grid[current.r][current.c] = value;
+                        this.grid[current.r][current.c] = tile;
                         this.grid[r][c] = null;
                         moved = true;
                     }
@@ -377,18 +468,21 @@ class Game2048 {
             this.render();
 
             if (!this.movesAvailable()) {
+                // 操作を即座に受け付けないようにした上で、フェードイン表示
                 this.over = true;
-                this.showGameOverMessage();
+                setTimeout(() => {
+                    this.showGameOverMessage();
+                }, 400); 
             }
         }
     }
 
     getVector(direction) {
         const map = {
-            0: { r: -1, c: 0 }, // 上
-            1: { r: 0, c: 1 },  // 右
-            2: { r: 1, c: 0 },  // 下
-            3: { r: 0, c: -1 }  // 左
+            0: { r: -1, c: 0 },
+            1: { r: 0, c: 1 },
+            2: { r: 1, c: 0 },
+            3: { r: 0, c: -1 }
         };
         return map[direction];
     }
@@ -399,11 +493,8 @@ class Game2048 {
             traversals.r.push(i);
             traversals.c.push(i);
         }
-
-        // 移動方向の奥にあるタイルから順に処理するため、順序を反転させる
         if (vector.r === 1) traversals.r.reverse();
         if (vector.c === 1) traversals.c.reverse();
-
         return traversals;
     }
 
@@ -412,21 +503,19 @@ class Game2048 {
     }
 
     movesAvailable() {
-        // 空きマスがあるか
         for (let r = 0; r < this.size; r++) {
             for (let c = 0; c < this.size; c++) {
                 if (!this.grid[r][c]) return true;
             }
         }
-        // 隣り合う同じ値のタイルがあるか
         for (let r = 0; r < this.size; r++) {
             for (let c = 0; c < this.size; c++) {
-                const value = this.grid[r][c];
-                if (value) {
+                const tile = this.grid[r][c];
+                if (tile) {
                     for (let direction = 0; direction < 4; direction++) {
                         const vector = this.getVector(direction);
                         const next = { r: r + vector.r, c: c + vector.c };
-                        if (this.withinBounds(next) && this.grid[next.r][next.c] === value) {
+                        if (this.withinBounds(next) && this.grid[next.r][next.c] && this.grid[next.r][next.c].value === tile.value) {
                             return true;
                         }
                     }
@@ -441,26 +530,47 @@ class Game2048 {
     }
 
     showWinMessage() {
-        this.messageText.textContent = "世界樹の誕生！";
-        this.messageContainer.style.display = "block";
-        // メッセージを表示するが、ボタンを押さなくても背景をクリック等で継続できるように、
-        // 今回はシンプルに「もう一度挑戦」ボタンでリセットするか、そのままキーを押せば続行できるようにしています
+        this.messageText.innerHTML = "世界樹の誕生！";
+        document.getElementById("share-button").style.display = "none";
+        this.messageContainer.classList.add("show");
         setTimeout(() => {
-            this.messageContainer.style.display = "none";
-        }, 3000); // 3秒後に自動で消えて神樹を目指せる
+            if (!this.over) {
+                this.messageContainer.classList.remove("show");
+            }
+        }, 3000);
     }
 
     showGameOverMessage() {
-        this.messageText.textContent = "森の成長が止まりました";
-        this.messageContainer.style.display = "block";
+        this.messageText.innerHTML = "森 the Growth has Stood Still.<br><span style='font-size:14pt; color:#a8b898;'>森の成長が止まりました</span>";
+        document.getElementById("share-button").style.display = "inline-block";
+        this.messageContainer.classList.add("show");
+    }
+
+    shareOnX() {
+        let maxVal = 0;
+        for (let r = 0; r < this.size; r++) {
+            for (let c = 0; c < this.size; c++) {
+                if (this.grid[r][c] && this.grid[r][c].value > maxVal) {
+                    maxVal = this.grid[r][c].value;
+                }
+            }
+        }
+        const name = tileNames[maxVal] || "Unknown";
+        
+        // ご指定の文面構成を構築
+        const text = `スコア: ${this.score}\n作り出した最高の数字: ${name} (${maxVal})\n\n世界樹図書館2048\n`;
+        const url = "https://fubuki-zmtq.github.io/Yggdrasil2048/";
+        const hashtags = "世界樹図書館2048";
+        
+        const shareUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}&hashtags=${encodeURIComponent(hashtags)}`;
+        window.open(shareUrl, '_blank');
     }
 }
 
-// ゲームの初期化とキーボードイベントの監視
 const game = new Game2048();
 
+// キーボード操作の監視
 window.addEventListener("keydown", (event) => {
-    // 矢印キーやスクロールを防止
     if(["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", " "].indexOf(event.key) > -1) {
         event.preventDefault();
     }
@@ -484,6 +594,43 @@ window.addEventListener("keydown", (event) => {
             break;
     }
 });
+
+// スマホ向けのスワイプ操作実装
+let touchStartX = 0;
+let touchStartY = 0;
+const gridElem = document.getElementById("grid-container");
+
+gridElem.addEventListener("touchstart", (event) => {
+    touchStartX = event.touches[0].clientX;
+    touchStartY = event.touches[0].clientY;
+}, { passive: true });
+
+gridElem.addEventListener("touchend", (event) => {
+    if (game.over) return;
+
+    const touchEndX = event.changedTouches[0].clientX;
+    const touchEndY = event.changedTouches[0].clientY;
+
+    const dx = touchEndX - touchStartX;
+    const dy = touchEndY - touchStartY;
+
+    // 誤動作防止のため、一定以上のスワイプ距離のみ検知
+    if (Math.abs(dx) < 30 && Math.abs(dy) < 30) return;
+
+    if (Math.abs(dx) > Math.abs(dy)) {
+        if (dx > 0) {
+            game.move(1); // 右
+        } else {
+            game.move(3); // 左
+        }
+    } else {
+        if (dy > 0) {
+            game.move(2); // 下
+        } else {
+            game.move(0); // 上
+        }
+    }
+}, { passive: true });
 </script>
 
 </body>
