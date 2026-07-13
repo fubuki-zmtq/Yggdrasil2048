@@ -22,6 +22,7 @@
             margin: 40px auto;
             padding: 0 20px;
             text-align: center;
+            position: relative;
         }
 
         h1 {
@@ -170,7 +171,6 @@
             text-align: center;
             padding-top: 90px;
             border-radius: 8px;
-            
             opacity: 0;
             visibility: hidden;
             transition: opacity 0.8s ease, visibility 0.8s ease;
@@ -228,6 +228,19 @@
             line-height: 1.8;
             letter-spacing: 0.5px;
         }
+
+        .secret-trigger {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 60px;
+            height: 60px;
+            background: transparent;
+            z-index: 100;
+            cursor: pointer;
+            user-select: none;
+            -webkit-user-select: none;
+        }
     </style>
 </head>
 <body>
@@ -277,6 +290,8 @@
         操作方法: 矢印キー（↑ ↓ ← →）/ WASDキー / 画面スワイプ<br>
         同じ植物を重ね合わせ、世界樹を目指しましょう。
     </div>
+
+    <div class="secret-trigger" id="secret-trigger"></div>
 </div>
 
 <script>
@@ -296,6 +311,9 @@ class Game2048 {
         this.messageContainer = document.getElementById("game-message");
         this.messageText = document.getElementById("message-text");
         this.tileIdCounter = 0;
+        
+        // mode ODIN の状態管理フラグ
+        this.isOdinMode = false;
         
         this.setup();
     }
@@ -319,6 +337,17 @@ class Game2048 {
         this.setup();
     }
 
+    activateOdinMode() {
+        this.isOdinMode = true;
+        this.messageText.innerHTML = "starting mode ODIN...";
+        document.getElementById("share-button").style.display = "none";
+        this.messageContainer.classList.add("show");
+        
+        setTimeout(() => {
+            this.setup();
+        }, 1500);
+    }
+
     addStartTiles() {
         for (let i = 0; i < this.startTiles; i++) {
             this.addRandomTile();
@@ -337,7 +366,15 @@ class Game2048 {
 
         if (emptyCells.length > 0) {
             const randomCell = emptyCells[Math.floor(Math.random() * emptyCells.length)];
-            const value = Math.random() < 0.9 ? 2 : 4;
+            
+            // モードに応じて生成する数値を変動させる
+            let value;
+            if (this.isOdinMode) {
+                value = Math.random() < 0.5 ? 32 : 64;
+            } else {
+                value = Math.random() < 0.9 ? 2 : 4;
+            }
+
             this.grid[randomCell.r][randomCell.c] = {
                 id: ++this.tileIdCounter,
                 value: value,
@@ -531,8 +568,14 @@ class Game2048 {
     }
 
     showGameOverMessage() {
-        this.messageText.innerHTML = "木の成長が止まりました<br><span style='font-size:14pt; color:#a8b898;'>森の成長が止まりました</span>";
-        document.getElementById("share-button").style.display = "inline-block";
+        this.messageText.innerHTML = "TREE growth has stopped.<br><span style='font-size:14pt; color:#a8b898;'>木の成長が止まりました</span>";
+        
+        if (this.isOdinMode) {
+            document.getElementById("share-button").style.display = "none";
+        } else {
+            document.getElementById("share-button").style.display = "inline-block";
+        }
+        
         this.messageContainer.classList.add("show");
     }
 
@@ -616,6 +659,29 @@ gridElem.addEventListener("touchend", (event) => {
         }
     }
 }, { passive: true });
+
+const secretTrigger = document.getElementById("secret-trigger");
+let pressTimer;
+
+function startPress(e) {
+    if (e.cancelable) e.preventDefault();
+    
+    pressTimer = setTimeout(() => {
+        game.activateOdinMode();
+    }, 5000); 
+}
+
+function cancelPress() {
+    clearTimeout(pressTimer);
+}
+
+secretTrigger.addEventListener("mousedown", startPress);
+secretTrigger.addEventListener("mouseup", cancelPress);
+secretTrigger.addEventListener("mouseleave", cancelPress);
+
+secretTrigger.addEventListener("touchstart", startPress, { passive: false });
+secretTrigger.addEventListener("touchend", cancelPress, { passive: true });
+secretTrigger.addEventListener("touchcancel", cancelPress, { passive: true });
 </script>
 
 </body>
