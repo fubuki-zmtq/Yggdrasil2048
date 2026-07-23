@@ -27,8 +27,18 @@
             margin: 0;
             padding: 0;
             font-family: 'Noto Serif JP', serif;
-            background: linear-gradient(135deg, #0c140c 0%, #17100b 50%, #090f14 100%);
+            
+            /* 深い森と木漏れ日を表現した多層グラデーション */
+            background-color: #0c140c;
+            background-image:
+                linear-gradient(120deg, rgba(138, 171, 122, 0.05) 0%, rgba(255, 255, 255, 0) 40%),
+                linear-gradient(240deg, rgba(163, 224, 163, 0.03) 0%, rgba(255, 255, 255, 0) 50%),
+                radial-gradient(circle at 15% 20%, rgba(40, 70, 40, 0.5) 0%, transparent 40%),
+                radial-gradient(circle at 85% 30%, rgba(30, 60, 45, 0.4) 0%, transparent 50%),
+                radial-gradient(circle at 50% 80%, rgba(20, 50, 25, 0.5) 0%, transparent 60%),
+                linear-gradient(to bottom, #0a110a 0%, #121f14 50%, #070c07 100%);
             background-attachment: fixed;
+            
             color: #e2ebd5;
             display: block;
             user-select: none;
@@ -188,16 +198,25 @@
             background-color: rgba(12, 18, 12, 0.92);
             z-index: 10;
             text-align: center;
-            padding-top: 90px;
             border-radius: 8px;
             opacity: 0;
             visibility: hidden;
-            transition: opacity 0.8s ease, visibility 0.8s ease;
+            transition: opacity 0.8s ease, visibility 0.8s ease, background-color 0.4s ease;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
         }
 
         .game-message.show {
             opacity: 1;
             visibility: visible;
+        }
+
+        /* 盤面確認モード時のスタイル */
+        .game-message.view-board-mode {
+            background-color: rgba(0, 0, 0, 0);
+            pointer-events: none;
         }
 
         .game-message p {
@@ -206,13 +225,21 @@
             margin-bottom: 20px;
             color: #c2e0b8;
             text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+            transition: opacity 0.4s ease;
         }
 
         .menu-buttons {
             display: block;
+            transition: opacity 0.4s ease;
         }
 
-        .retry-button, .share-button {
+        .game-message.view-board-mode p,
+        .game-message.view-board-mode .menu-buttons {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        .retry-button, .share-button, .view-button {
             background-color: #4a6344;
             color: #fff;
             border: 1px solid #63855c;
@@ -238,6 +265,37 @@
 
         .share-button:hover {
             background-color: #28394e;
+        }
+
+        .view-button {
+            background-color: transparent;
+            color: #a8b898;
+        }
+
+        .view-button:hover {
+            background-color: rgba(85, 112, 66, 0.3);
+            color: #fff;
+        }
+
+        .return-button {
+            display: none;
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: rgba(20, 30, 20, 0.8);
+            color: #c2e0b8;
+            border: 1px solid #557042;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            z-index: 20;
+            pointer-events: auto;
+            font-family: 'Noto Serif JP', serif;
+        }
+
+        .game-message.view-board-mode .return-button {
+            display: block;
         }
 
         .instructions {
@@ -297,9 +355,11 @@
         <div class="game-message" id="game-message">
             <p id="message-text">木の成長が止まりました</p>
             <div class="menu-buttons" id="menu-buttons">
+                <button class="view-button" id="view-board-button" onclick="game.toggleBoardView()">盤面を見る</button><br>
                 <button class="retry-button" onclick="game.restart()">もう一度</button>
                 <button class="share-button" id="share-button" onclick="game.shareOnX()">Xで共有</button>
             </div>
+            <button class="return-button" id="return-button" onclick="game.toggleBoardView()">結果画面に戻る</button>
         </div>
     </div>
 
@@ -345,6 +405,7 @@ class Game2048 {
 
         this.tileContainer.innerHTML = "";
         this.messageContainer.classList.remove("show");
+        this.messageContainer.classList.remove("view-board-mode");
         this.updateScore();
 
         this.addStartTiles();
@@ -360,6 +421,7 @@ class Game2048 {
         this.isOdinMode = true;
         this.messageText.innerHTML = "starting mode ODIN...";
         document.getElementById("menu-buttons").style.display = "none";
+        this.messageContainer.classList.remove("view-board-mode");
         this.messageContainer.classList.add("show");
         
         setTimeout(() => {
@@ -578,6 +640,7 @@ class Game2048 {
         this.paused = true;
         this.messageText.innerHTML = "世界樹を感知しました";
         document.getElementById("menu-buttons").style.display = "none";
+        this.messageContainer.classList.remove("view-board-mode");
         this.messageContainer.classList.add("show");
         setTimeout(() => {
             if (!this.over) {
@@ -590,6 +653,7 @@ class Game2048 {
     showGameOverMessage() {
         this.messageText.innerHTML = "TREE growth has stopped.<br><span style='font-size:14pt; color:#a8b898;'>木の成長が止まりました</span>";
         document.getElementById("menu-buttons").style.display = "block";
+        document.getElementById("view-board-button").style.display = "inline-block";
         
         if (this.isOdinMode) {
             document.getElementById("share-button").style.display = "none";
@@ -597,7 +661,12 @@ class Game2048 {
             document.getElementById("share-button").style.display = "inline-block";
         }
         
+        this.messageContainer.classList.remove("view-board-mode");
         this.messageContainer.classList.add("show");
+    }
+
+    toggleBoardView() {
+        this.messageContainer.classList.toggle("view-board-mode");
     }
 
     shareOnX() {
