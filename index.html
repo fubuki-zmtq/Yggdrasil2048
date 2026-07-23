@@ -27,22 +27,58 @@
             margin: 0;
             padding: 0;
             font-family: 'Noto Serif JP', serif;
-            
-            background-color: #0c140c;
-            background-image:
-                linear-gradient(120deg, rgba(138, 171, 122, 0.05) 0%, rgba(255, 255, 255, 0) 40%),
-                linear-gradient(240deg, rgba(163, 224, 163, 0.03) 0%, rgba(255, 255, 255, 0) 50%),
-                radial-gradient(circle at 15% 20%, rgba(40, 70, 40, 0.5) 0%, transparent 40%),
-                radial-gradient(circle at 85% 30%, rgba(30, 60, 45, 0.4) 0%, transparent 50%),
-                radial-gradient(circle at 50% 80%, rgba(20, 50, 25, 0.5) 0%, transparent 60%),
-                linear-gradient(to bottom, #0a110a 0%, #121f14 50%, #070c07 100%);
-            background-attachment: fixed;
-            
+            background-color: #03060a;
             color: #e2ebd5;
             display: block;
             user-select: none;
             -webkit-user-select: none;
             -webkit-touch-callout: none;
+        }
+
+        .bg-layer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -1;
+            pointer-events: none;
+            overflow: hidden;
+            background: radial-gradient(circle at 50% 30%, #152b27 0%, #091522 60%, #03060a 100%);
+        }
+
+        .bg-trees {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        .firefly {
+            position: absolute;
+            border-radius: 50%;
+            background-color: #f7fad2;
+            box-shadow: 0 0 10px 3px rgba(247, 250, 210, 0.8), 0 0 20px 5px rgba(163, 224, 163, 0.4);
+            opacity: 0;
+            animation: drift ease-in-out infinite;
+        }
+
+        .f1 { width: 5px; height: 5px; top: 70%; left: 15%; animation-duration: 14s; animation-delay: 0s; }
+        .f2 { width: 3px; height: 3px; top: 35%; left: 85%; animation-duration: 18s; animation-delay: 2s; }
+        .f3 { width: 4px; height: 4px; top: 55%; left: 30%; animation-duration: 15s; animation-delay: 5s; }
+        .f4 { width: 6px; height: 6px; top: 80%; left: 75%; animation-duration: 20s; animation-delay: 1s; }
+        .f5 { width: 3px; height: 3px; top: 25%; left: 25%; animation-duration: 16s; animation-delay: 7s; }
+        .f6 { width: 5px; height: 5px; top: 65%; left: 90%; animation-duration: 19s; animation-delay: 4s; }
+        .f7 { width: 4px; height: 4px; top: 45%; left: 55%; animation-duration: 17s; animation-delay: 8s; }
+        .f8 { width: 2px; height: 2px; top: 15%; left: 65%; animation-duration: 13s; animation-delay: 3s; }
+
+        @keyframes drift {
+            0% { transform: translate(0, 0) scale(0.8); opacity: 0; }
+            20% { opacity: 0.9; }
+            50% { transform: translate(25px, -40px) scale(1.2); opacity: 0.5; }
+            80% { opacity: 0.8; }
+            100% { transform: translate(-10px, -70px) scale(0.8); opacity: 0; }
         }
 
         .container {
@@ -212,7 +248,7 @@
             visibility: visible;
         }
 
-        .game-message.view-board-mode {
+        body.view-board-mode .game-message {
             background-color: rgba(0, 0, 0, 0);
             pointer-events: none;
         }
@@ -231,13 +267,13 @@
             transition: opacity 0.4s ease;
         }
 
-        .game-message.view-board-mode p,
-        .game-message.view-board-mode .menu-buttons {
+        body.view-board-mode .game-message p,
+        body.view-board-mode .menu-buttons {
             opacity: 0;
             visibility: hidden;
         }
 
-        .retry-button, .share-button, .view-button {
+        .retry-button, .share-button, .view-button, .return-button {
             background-color: #4a6344;
             color: #fff;
             border: 1px solid #63855c;
@@ -275,25 +311,23 @@
             color: #fff;
         }
 
-        .return-button {
+        .return-button-wrapper {
             display: none;
-            position: absolute;
-            bottom: 20px;
-            left: 50%;
-            transform: translateX(-50%);
-            background-color: rgba(20, 30, 20, 0.8);
-            color: #c2e0b8;
-            border: 1px solid #557042;
-            padding: 8px 16px;
-            border-radius: 4px;
-            cursor: pointer;
-            z-index: 20;
-            pointer-events: auto;
-            font-family: 'Noto Serif JP', serif;
+            margin-top: 20px;
+            text-align: center;
         }
 
-        .game-message.view-board-mode .return-button {
+        body.view-board-mode .return-button-wrapper {
             display: block;
+        }
+
+        .return-button {
+            background-color: rgba(20, 30, 20, 0.8);
+            color: #c2e0b8;
+        }
+
+        .return-button:hover {
+            background-color: rgba(85, 112, 66, 0.5);
         }
 
         .instructions {
@@ -302,6 +336,10 @@
             color: #93a38c;
             line-height: 1.8;
             letter-spacing: 0.5px;
+        }
+
+        body.view-board-mode .instructions {
+            display: none;
         }
 
         .secret-trigger {
@@ -317,6 +355,27 @@
     </style>
 </head>
 <body>
+
+<div class="bg-layer">
+    <svg class="bg-trees" viewBox="0 0 100 100" preserveAspectRatio="none">
+        <path d="M 45 110 Q 48 50 43 -10" stroke="rgba(8, 15, 25, 0.3)" stroke-width="0.8" fill="none"/>
+        <path d="M 60 110 Q 58 50 62 -10" stroke="rgba(8, 15, 25, 0.2)" stroke-width="0.5" fill="none"/>
+        <path d="M 20 110 Q 22 50 18 -10" stroke="rgba(8, 15, 25, 0.2)" stroke-width="1" fill="none"/>
+        <path d="M 95 110 Q 92 50 96 -10" stroke="rgba(8, 15, 25, 0.4)" stroke-width="1.2" fill="none"/>
+        <path d="M 30 110 Q 25 50 32 -10" stroke="rgba(5, 10, 20, 0.5)" stroke-width="2" fill="none"/>
+        <path d="M 70 110 Q 75 50 68 -10" stroke="rgba(5, 10, 20, 0.6)" stroke-width="2.5" fill="none"/>
+        <path d="M 10 110 Q 15 50 12 -10" stroke="rgba(2, 6, 12, 0.8)" stroke-width="4" fill="none"/>
+        <path d="M 85 110 Q 80 50 88 -10" stroke="rgba(2, 6, 12, 0.8)" stroke-width="5" fill="none"/>
+    </svg>
+    <div class="firefly f1"></div>
+    <div class="firefly f2"></div>
+    <div class="firefly f3"></div>
+    <div class="firefly f4"></div>
+    <div class="firefly f5"></div>
+    <div class="firefly f6"></div>
+    <div class="firefly f7"></div>
+    <div class="firefly f8"></div>
+</div>
 
 <div class="container">
     <h1>世界樹図書館2048</h1>
@@ -357,8 +416,11 @@
                 <button class="retry-button" onclick="game.restart()">もう一度</button>
                 <button class="share-button" id="share-button" onclick="game.shareOnX()">Xで共有</button>
             </div>
-            <button class="return-button" id="return-button" onclick="game.toggleBoardView()">結果画面に戻る</button>
         </div>
+    </div>
+
+    <div class="return-button-wrapper">
+        <button class="return-button" onclick="game.toggleBoardView()">結果画面に戻る</button>
     </div>
 
     <div class="instructions">
@@ -402,8 +464,8 @@ class Game2048 {
         this.tileIdCounter = 0;
 
         this.tileContainer.innerHTML = "";
+        document.body.classList.remove("view-board-mode");
         this.messageContainer.classList.remove("show");
-        this.messageContainer.classList.remove("view-board-mode");
         this.updateScore();
 
         this.addStartTiles();
@@ -419,7 +481,7 @@ class Game2048 {
         this.isOdinMode = true;
         this.messageText.innerHTML = "starting mode ODIN...";
         document.getElementById("menu-buttons").style.display = "none";
-        this.messageContainer.classList.remove("view-board-mode");
+        document.body.classList.remove("view-board-mode");
         this.messageContainer.classList.add("show");
         
         setTimeout(() => {
@@ -638,7 +700,7 @@ class Game2048 {
         this.paused = true;
         this.messageText.innerHTML = "世界樹を感知しました";
         document.getElementById("menu-buttons").style.display = "none";
-        this.messageContainer.classList.remove("view-board-mode");
+        document.body.classList.remove("view-board-mode");
         this.messageContainer.classList.add("show");
         setTimeout(() => {
             if (!this.over) {
@@ -659,12 +721,12 @@ class Game2048 {
             document.getElementById("share-button").style.display = "inline-block";
         }
         
-        this.messageContainer.classList.remove("view-board-mode");
+        document.body.classList.remove("view-board-mode");
         this.messageContainer.classList.add("show");
     }
 
     toggleBoardView() {
-        this.messageContainer.classList.toggle("view-board-mode");
+        document.body.classList.toggle("view-board-mode");
     }
 
     shareOnX() {
