@@ -87,9 +87,31 @@
             100% { transform: translate(var(--tx2), var(--ty2)); opacity: 0; }
         }
 
+        .ranking-open-btn {
+            position: fixed;
+            top: 16px;
+            right: 16px;
+            z-index: 50;
+            background-color: rgba(23, 33, 22, 0.85);
+            color: #c2e0b8;
+            border: 1px solid #557042;
+            padding: 8px 14px;
+            font-size: 10pt;
+            font-weight: bold;
+            border-radius: 4px;
+            cursor: pointer;
+            font-family: 'Noto Serif JP', serif;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+            transition: background-color 0.2s, transform 0.1s;
+        }
+
+        .ranking-open-btn:hover {
+            background-color: rgba(45, 65, 42, 0.95);
+        }
+
         .container {
             max-width: 500px;
-            margin: 40px auto;
+            margin: 50px auto 40px;
             padding: 0 20px;
             text-align: center;
             position: relative;
@@ -247,6 +269,8 @@
             flex-direction: column;
             justify-content: center;
             align-items: center;
+            padding: 16px;
+            box-sizing: border-box;
         }
 
         .game-message.show {
@@ -260,9 +284,10 @@
         }
 
         .game-message p {
-            font-size: 20pt;
+            font-size: 18pt;
             font-weight: bold;
-            margin-bottom: 20px;
+            margin-top: 0;
+            margin-bottom: 16px;
             color: #c2e0b8;
             text-shadow: 0 2px 4px rgba(0,0,0,0.5);
             transition: opacity 0.4s ease;
@@ -279,16 +304,16 @@
             visibility: hidden;
         }
 
-        .retry-button, .share-button, .view-button, .return-button {
+        .retry-button, .share-button, .view-button, .return-button, .rank-reg-button {
             background-color: #4a6344;
             color: #fff;
             border: 1px solid #63855c;
-            padding: 10px 24px;
-            font-size: 11pt;
+            padding: 9px 18px;
+            font-size: 10.5pt;
             font-weight: bold;
             border-radius: 4px;
             cursor: pointer;
-            margin: 8px;
+            margin: 6px;
             font-family: 'Noto Serif JP', serif;
             transition: background-color 0.2s, transform 0.1s;
             box-shadow: 0 4px 6px rgba(0,0,0,0.3);
@@ -305,6 +330,22 @@
 
         .share-button:hover {
             background-color: #28394e;
+        }
+
+        .rank-reg-button {
+            background-color: #6e5a28;
+            border: 1px solid #a1882c;
+        }
+
+        .rank-reg-button:hover {
+            background-color: #876f32;
+        }
+
+        .rank-reg-button:disabled {
+            background-color: #3a3a3a;
+            border-color: #555;
+            color: #999;
+            cursor: default;
         }
 
         .view-button {
@@ -358,9 +399,143 @@
             z-index: 100;
             cursor: pointer;
         }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background-color: rgba(3, 6, 10, 0.82);
+            z-index: 200;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease, visibility 0.3s ease;
+            padding: 16px;
+            box-sizing: border-box;
+        }
+
+        .modal-overlay.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-box {
+            background-color: #131d14;
+            border: 1px solid #557042;
+            border-radius: 8px;
+            width: 100%;
+            max-width: 400px;
+            max-height: 80vh;
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+            box-sizing: border-box;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.8);
+            text-align: center;
+        }
+
+        .modal-title {
+            font-family: 'Cinzel', 'Noto Serif JP', serif;
+            font-size: 16pt;
+            color: #c2e0b8;
+            margin: 0 0 14px 0;
+            border-bottom: 1px solid rgba(85, 112, 66, 0.5);
+            padding-bottom: 10px;
+        }
+
+        .ranking-list {
+            overflow-y: auto;
+            flex: 1;
+            margin-bottom: 16px;
+            text-align: left;
+        }
+
+        .ranking-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 10pt;
+        }
+
+        .ranking-table th, .ranking-table td {
+            padding: 8px 6px;
+            border-bottom: 1px solid rgba(85, 112, 66, 0.25);
+        }
+
+        .ranking-table th {
+            color: #93a38c;
+            font-weight: normal;
+            font-size: 9pt;
+        }
+
+        .ranking-table td.rank-num {
+            font-family: 'Cinzel', serif;
+            font-weight: bold;
+            color: #c2e0b8;
+            width: 36px;
+            text-align: center;
+        }
+
+        .ranking-table td.rank-score {
+            text-align: right;
+            font-weight: bold;
+            color: #fff;
+        }
+
+        .ranking-table td.rank-tile {
+            text-align: right;
+            color: #a8b898;
+            font-size: 9pt;
+            white-space: nowrap;
+        }
+
+        .ranking-status {
+            text-align: center;
+            color: #93a38c;
+            padding: 20px 0;
+            font-size: 10pt;
+        }
+
+        .modal-input {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 10px 12px;
+            margin: 10px 0 16px;
+            background-color: #0b110c;
+            border: 1px solid #557042;
+            border-radius: 4px;
+            color: #fff;
+            font-size: 11pt;
+            font-family: 'Noto Serif JP', serif;
+            user-select: text;
+            -webkit-user-select: text;
+        }
+
+        .modal-input:focus {
+            outline: none;
+            border-color: #8cd98c;
+        }
+
+        .register-info {
+            font-size: 10.5pt;
+            color: #c2e0b8;
+            margin: 0 0 8px 0;
+            line-height: 1.6;
+        }
+
+        .modal-actions {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+        }
     </style>
 </head>
 <body>
+
+<button class="ranking-open-btn" onclick="openRankingModal()">ランキング</button>
 
 <div class="bg-layer">
     <svg class="bg-trees" viewBox="0 0 100 100" preserveAspectRatio="none">
@@ -435,7 +610,8 @@
             <div class="menu-buttons" id="menu-buttons">
                 <button class="view-button" id="view-board-button" onclick="game.toggleBoardView()">盤面を見る</button><br>
                 <button class="retry-button" onclick="game.restart()">もう一度</button>
-                <button class="share-button" id="share-button" onclick="game.shareOnX()">Xで共有</button>
+                <button class="share-button" id="share-button" onclick="game.shareOnX()">Xで共有</button><br>
+                <button class="rank-reg-button" id="rank-reg-button" onclick="openRegisterModal()">ランキングに登録</button>
             </div>
         </div>
     </div>
@@ -452,7 +628,46 @@
     <div class="secret-trigger" id="secret-trigger"></div>
 </div>
 
-<script>
+<div class="modal-overlay" id="ranking-modal" onclick="if(event.target === this) closeRankingModal()">
+    <div class="modal-box">
+        <h2 class="modal-title">世界樹の記録</h2>
+        <div class="ranking-list" id="ranking-list">
+            <div class="ranking-status">読み込み中...</div>
+        </div>
+        <div class="modal-actions">
+            <button class="retry-button" onclick="closeRankingModal()">閉じる</button>
+        </div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="register-modal" onclick="if(event.target === this) closeRegisterModal()">
+    <div class="modal-box">
+        <h2 class="modal-title">記録を刻む</h2>
+        <p class="register-info" id="register-info"></p>
+        <input type="text" id="player-name-input" class="modal-input" placeholder="名前を入力（15文字まで）" maxlength="15">
+        <div class="modal-actions">
+            <button class="view-button" onclick="closeRegisterModal()">キャンセル</button>
+            <button class="rank-reg-button" id="submit-ranking-btn" onclick="submitRanking()">登録する</button>
+        </div>
+    </div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, collection, addDoc, query, orderBy, limit, getDocs, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig = {
+    apiKey: "AIzaSyAt4ZImQKdxWGIX5LsbLY2mQGS1VgJ6P-E",
+    authDomain: "yggdrasil2048.firebaseapp.com",
+    projectId: "yggdrasil2048",
+    storageBucket: "yggdrasil2048.firebasestorage.app",
+    messagingSenderId: "13253250379",
+    appId: "1:13253250379:web:ba40707cc755a3630e2cce"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
 const bgLayer = document.querySelector('.bg-layer');
 for (let i = 0; i < 60; i++) {
     let f = document.createElement('div');
@@ -498,6 +713,7 @@ class Game2048 {
         
         this.isOdinMode = false;
         this.paused = false;
+        this.hasRegistered = false;
         
         this.setup();
     }
@@ -508,12 +724,17 @@ class Game2048 {
         this.over = false;
         this.won = false;
         this.paused = false;
+        this.hasRegistered = false;
         this.tileIdCounter = 0;
 
         this.tileContainer.innerHTML = "";
         document.body.classList.remove("view-board-mode");
         this.messageContainer.classList.remove("show");
         this.updateScore();
+
+        const regBtn = document.getElementById("rank-reg-button");
+        regBtn.disabled = false;
+        regBtn.textContent = "ランキングに登録";
 
         this.addStartTiles();
         this.render();
@@ -743,6 +964,18 @@ class Game2048 {
         this.scoreDisplay.textContent = this.score;
     }
 
+    getMaxTileValue() {
+        let maxVal = 0;
+        for (let r = 0; r < this.size; r++) {
+            for (let c = 0; c < this.size; c++) {
+                if (this.grid[r][c] && this.grid[r][c].value > maxVal) {
+                    maxVal = this.grid[r][c].value;
+                }
+            }
+        }
+        return maxVal;
+    }
+
     showWinMessage() {
         this.paused = true;
         this.messageText.innerHTML = "世界樹を感知しました";
@@ -758,14 +991,16 @@ class Game2048 {
     }
 
     showGameOverMessage() {
-        this.messageText.innerHTML = "TREE growth has stopped.<br><span style='font-size:14pt; color:#a8b898;'>木の成長が止まりました</span>";
+        this.messageText.innerHTML = "TREE growth has stopped.<br><span style='font-size:13pt; color:#a8b898;'>木の成長が止まりました</span>";
         document.getElementById("menu-buttons").style.display = "block";
         document.getElementById("view-board-button").style.display = "inline-block";
         
         if (this.isOdinMode) {
             document.getElementById("share-button").style.display = "none";
+            document.getElementById("rank-reg-button").style.display = "none";
         } else {
             document.getElementById("share-button").style.display = "inline-block";
+            document.getElementById("rank-reg-button").style.display = "inline-block";
         }
         
         document.body.classList.remove("view-board-mode");
@@ -777,14 +1012,7 @@ class Game2048 {
     }
 
     shareOnX() {
-        let maxVal = 0;
-        for (let r = 0; r < this.size; r++) {
-            for (let c = 0; c < this.size; c++) {
-                if (this.grid[r][c] && this.grid[r][c].value > maxVal) {
-                    maxVal = this.grid[r][c].value;
-                }
-            }
-        }
+        const maxVal = this.getMaxTileValue();
         const name = tileNames[maxVal] || "Unknown";
         
         const url = "https://fubuki-zmtq.github.io/Yggdrasil2048/";
@@ -796,8 +1024,128 @@ class Game2048 {
 }
 
 const game = new Game2048();
+window.game = game;
+
+window.openRankingModal = async function() {
+    const modal = document.getElementById("ranking-modal");
+    const listElem = document.getElementById("ranking-list");
+    modal.classList.add("show");
+    listElem.innerHTML = '<div class="ranking-status">読み込み中...</div>';
+
+    try {
+        const q = query(collection(db, "rankings"), orderBy("score", "desc"), limit(20));
+        const querySnapshot = await getDocs(q);
+
+        if (querySnapshot.empty) {
+            listElem.innerHTML = '<div class="ranking-status">まだ記録がありません</div>';
+            return;
+        }
+
+        const table = document.createElement("table");
+        table.className = "ranking-table";
+        table.innerHTML = `
+            <thead>
+                <tr>
+                    <th style="text-align:center;">順位</th>
+                    <th>名前</th>
+                    <th style="text-align:right;">最高</th>
+                    <th style="text-align:right;">スコア</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        `;
+        const tbody = table.querySelector("tbody");
+
+        let rank = 1;
+        querySnapshot.forEach((doc) => {
+            const data = doc.data();
+            const tr = document.createElement("tr");
+
+            const tdRank = document.createElement("td");
+            tdRank.className = "rank-num";
+            tdRank.textContent = rank++;
+
+            const tdName = document.createElement("td");
+            tdName.textContent = data.name || "名無しの司書";
+
+            const tdTile = document.createElement("td");
+            tdTile.className = "rank-tile";
+            const maxTileVal = data.maxTile || 0;
+            tdTile.textContent = tileNames[maxTileVal] || (maxTileVal > 16384 ? "Unknown" : "-");
+
+            const tdScore = document.createElement("td");
+            tdScore.className = "rank-score";
+            tdScore.textContent = data.score;
+
+            tr.appendChild(tdRank);
+            tr.appendChild(tdName);
+            tr.appendChild(tdTile);
+            tr.appendChild(tdScore);
+            tbody.appendChild(tr);
+        });
+
+        listElem.innerHTML = "";
+        listElem.appendChild(table);
+    } catch (e) {
+        listElem.innerHTML = '<div class="ranking-status">記録の取得に失敗しました</div>';
+    }
+};
+
+window.closeRankingModal = function() {
+    document.getElementById("ranking-modal").classList.remove("show");
+};
+
+window.openRegisterModal = function() {
+    if (game.isOdinMode || game.hasRegistered) return;
+    const maxVal = game.getMaxTileValue();
+    const maxName = tileNames[maxVal] || "Unknown";
+    document.getElementById("register-info").textContent = `スコア: ${game.score} / 最高: ${maxName} (${maxVal})`;
+    document.getElementById("player-name-input").value = "";
+    document.getElementById("register-modal").classList.add("show");
+    setTimeout(() => {
+        document.getElementById("player-name-input").focus();
+    }, 100);
+};
+
+window.closeRegisterModal = function() {
+    document.getElementById("register-modal").classList.remove("show");
+};
+
+window.submitRanking = async function() {
+    if (game.isOdinMode || game.hasRegistered) return;
+    const input = document.getElementById("player-name-input");
+    const submitBtn = document.getElementById("submit-ranking-btn");
+    const name = input.value.trim() || "名無しの司書";
+
+    submitBtn.disabled = true;
+    submitBtn.textContent = "登録中...";
+
+    try {
+        await addDoc(collection(db, "rankings"), {
+            name: name.slice(0, 15),
+            score: game.score,
+            maxTile: game.getMaxTileValue(),
+            createdAt: serverTimestamp()
+        });
+
+        game.hasRegistered = true;
+        const regBtn = document.getElementById("rank-reg-button");
+        regBtn.disabled = true;
+        regBtn.textContent = "登録済み";
+
+        closeRegisterModal();
+        openRankingModal();
+    } catch (e) {
+        alert("登録に失敗しました。時間をおいて再度お試しください。");
+    } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "登録する";
+    }
+};
 
 window.addEventListener("keydown", (event) => {
+    if (document.activeElement && document.activeElement.tagName === "INPUT") return;
+
     if(["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", " "].indexOf(event.key) > -1) {
         event.preventDefault();
     }
